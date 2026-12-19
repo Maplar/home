@@ -56,6 +56,45 @@ a:hover {
   src: url("/font/UnidreamLED.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "MaplarXingkai";
+  font-display: swap;
+  src: url("/font/Maplar-Xingkai.ttf") format("truetype");
+}
+
+// 桌面端透明玻璃：几乎不遮住壁纸，只保留一层薄高光和清晰的玻璃边线
+:root {
+  --glass-tint: rgb(12 24 34 / 4%);
+  --glass-tint-hover: rgb(18 30 40 / 3%);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 14%) 0%,
+    rgb(255 255 255 / 4%) 22%,
+    rgb(255 255 255 / 1%) 50%,
+    rgb(255 255 255 / 4%) 100%
+  );
+  --glass-sheen-hover: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 22%) 0%,
+    rgb(255 255 255 / 8%) 22%,
+    rgb(255 255 255 / 2.5%) 50%,
+    rgb(255 255 255 / 9%) 100%
+  );
+  --glass-border: rgb(255 255 255 / 58%);
+  --glass-border-hover: rgb(255 255 255 / 72%);
+  --glass-filter: blur(2px) saturate(108%);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 62%),
+    inset 0 -1px 0 rgb(255 255 255 / 16%),
+    0 0 0 1px rgb(0 0 0 / 8%),
+    0 8px 22px rgb(0 0 0 / 12%);
+  --glass-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 72%),
+    inset 0 -1px 0 rgb(255 255 255 / 22%),
+    0 0 0 1px rgb(0 0 0 / 8%),
+    0 14px 32px rgb(0 0 0 / 16%);
+}
+
 // 基础样式
 #app {
   position: fixed;
@@ -68,9 +107,11 @@ a:hover {
 
 // 卡片样式
 .cards {
-  border-radius: 6px;
-  background-color: #00000040;
-  backdrop-filter: blur(10px);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 14px;
+  background-color: rgb(0 0 0 / 30%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 10%);
+  backdrop-filter: blur(12px);
   transform: scale(1);
   transition:
     backdrop-filter 0.3s,

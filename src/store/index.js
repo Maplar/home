@@ -7,10 +7,8 @@ export const mainStore = defineStore("main", {
       innerWidth: null, // 当前窗口宽度
       coverType: "0", // 壁纸种类
       siteStartShow: false, // 建站日期显示
-      musicClick: false, // 音乐链接是否跳转
       musicIsOk: false, // 音乐是否加载完成
       musicVolume: 0, // 音乐音量;
-      musicOpenState: false, // 音乐面板开启状态
       backgroundShow: false, // 壁纸展示状态
       boxOpenState: false, // 盒子开启状态
       mobileOpenState: false, // 移动端开启状态
@@ -20,7 +18,10 @@ export const mainStore = defineStore("main", {
       playerTitle: null, // 当前播放歌曲名
       playerArtist: null, // 当前播放歌手名
       playerLrc: "歌词加载中", // 当前播放歌词
-      playerLrcShow: true, // 是否显示底栏歌词
+      playerLrcShow: true, // 是否显示音乐歌词
+      musicLyrics: [], // 当前歌曲的逐行歌词
+      musicLyricIndex: -1, // 当前高亮的歌词行
+      musicLyricStatus: "idle", // 歌词状态：idle / loading / ready / unavailable
       footerBlur: true, // 底栏模糊
       playerAutoplay: false, // 是否自动播放
       playerLoop: "all", // 循环播放 "all", "one", "none"
@@ -65,6 +66,12 @@ export const mainStore = defineStore("main", {
     setPlayerLrc(value) {
       this.playerLrc = value;
     },
+    // 同步音乐歌词面板所需的时间轴歌词、当前行与加载状态
+    setMusicLyrics({ lines = [], index = -1, status = "idle" } = {}) {
+      this.musicLyrics = lines;
+      this.musicLyricIndex = index;
+      this.musicLyricStatus = status;
+    },
     // 更改歌曲数据
     setPlayerData(title, artist) {
       this.playerTitle = title;
@@ -82,7 +89,6 @@ export const mainStore = defineStore("main", {
       "coverType",
       "musicVolume",
       "siteStartShow",
-      "musicClick",
       "playerLrcShow",
       "footerBlur",
       "playerAutoplay",

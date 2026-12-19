@@ -1,128 +1,125 @@
 <template>
-  <div
-    class="hitokoto cards"
-    v-show="!store.musicOpenState"
-    @mouseenter="openMusicShow = true"
-    @mouseleave="openMusicShow = false"
-    @click.stop
+  <!-- 打字机台词条：文案与节奏复用 Firefly 博客，点击打开博客 -->
+  <a
+    ref="quoteBarRef"
+    class="hitokoto"
+    :href="blogUrl"
+    :title="`打开博客：${blogUrl}`"
+    target="_blank"
+    rel="noopener noreferrer"
   >
-    <!-- 打开音乐面板 -->
-    <Transition name="el-fade-in-linear">
-      <div
-        class="open-music"
-        v-show="openMusicShow && store.musicIsOk"
-        @click="store.musicOpenState = true"
-      >
-        <music-menu theme="filled" size="18" fill="#efefef" />
-        <span>打开音乐播放器</span>
-      </div>
-    </Transition>
-    <!-- 一言内容 -->
-    <Transition name="el-fade-in-linear" mode="out-in">
-      <div :key="hitokotoData.text" class="content" @click="updateHitokoto">
-        <span class="text">{{ hitokotoData.text }}</span>
-        <span class="from">-「&nbsp;{{ hitokotoData.from }}&nbsp;」</span>
-      </div>
-    </Transition>
-  </div>
+    <TypewriterText
+      class="quote"
+      :text="typewriterTexts"
+      :speed="100"
+      :delete-speed="50"
+      :pause-time="2000"
+    />
+  </a>
 </template>
 
 <script setup>
-import { MusicMenu, Error } from "@icon-park/vue-next";
-import { getHitokoto } from "@/api";
-import { mainStore } from "@/store";
-import debounce from "@/utils/debounce.js";
+import typewriterTexts from "@/assets/typewriterTexts.json";
+import siteLinks from "@/assets/siteLinks.json";
+import TypewriterText from "@/components/TypewriterText.vue";
 
-const store = mainStore();
+const quoteBarRef = ref(null);
+let barResizeObserver = null;
 
-// 开启音乐面板按钮显隐
-const openMusicShow = ref(false);
+// 与“博客”卡片共用同一个目标地址，避免两处链接不一致
+const blogUrl = siteLinks.find((item) => item.icon === "Blog")?.link || "https://blog.maplar.cn/";
 
-// 一言数据
-const hitokotoData = reactive({
-  text: "这里应该显示一句话",
-  from: "無名",
-});
-
-// 获取一言数据
-const getHitokotoData = async () => {
-  try {
-    const result = await getHitokoto();
-    hitokotoData.text = result.hitokoto;
-    hitokotoData.from = result.from;
-  } catch (error) {
-    ElMessage({
-      message: "一言获取失败",
-      icon: h(Error, {
-        theme: "filled",
-        fill: "#efefef",
-      }),
-    });
-    hitokotoData.text = "这里应该显示一句话";
-    hitokotoData.from = "無名";
+// 把文字条的实际高度同步给页面，移动端菜单据此始终停留在文字条上方
+const syncBarHeight = () => {
+  const bar = quoteBarRef.value;
+  const host = bar?.parentElement;
+  if (!bar || !host) return;
+  const height = bar.offsetHeight;
+  if (height > 0) {
+    host.style.setProperty("--quote-bar-height", `${height}px`);
   }
 };
 
-// 更新一言数据
-const updateHitokoto = () => {
-  // 防抖
-  debounce(() => {
-    getHitokotoData();
-  }, 500);
-};
-
 onMounted(() => {
-  getHitokotoData();
+  syncBarHeight();
+  if (typeof ResizeObserver !== "undefined" && quoteBarRef.value) {
+    barResizeObserver = new ResizeObserver(syncBarHeight);
+    barResizeObserver.observe(quoteBarRef.value);
+  } else {
+    window.addEventListener("resize", syncBarHeight);
+  }
+});
+
+onBeforeUnmount(() => {
+  barResizeObserver?.disconnect();
+  window.removeEventListener("resize", syncBarHeight);
+  quoteBarRef.value?.parentElement?.style.removeProperty("--quote-bar-height");
 });
 </script>
 
 <style lang="scss" scoped>
 .hitokoto {
+  position: absolute;
+  left: 0;
+  bottom: var(--footer-height, 46px); // 紧贴页脚上方，高度由 Footer 实测同步
+  z-index: 1;
   width: 100%;
-  height: 100%;
-  padding: 20px;
+  box-sizing: border-box;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 0; // 全宽矩形，不再使用圆角卡片
+  background: rgb(0 0 0 / 24%);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  text-decoration: none;
+  font: inherit;
+  font-size: clamp(1.05rem, 1.45vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: center;
+  cursor: pointer;
   animation: fade 0.5s;
-  .open-music {
-    width: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #00000026;
-    padding: 4px 0;
-    border-radius: 8px 8px 0 0;
-    .i-icon {
-      width: 18px;
-      height: 18px;
-      display: block;
-      margin-right: 8px;
-    }
-    span {
-      font-size: 0.95rem;
-    }
+  transition: background-color 0.3s;
+
+  &:hover {
+    background: rgb(0 0 0 / 30%);
   }
-  .content {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    .text {
-      font-size: 1.1rem;
-      word-break: break-all;
-      text-overflow: ellipsis;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-    }
-    .from {
-      margin-top: 10px;
-      font-weight: bold;
-      align-self: flex-end;
-      font-size: 1.1rem;
-    }
+
+  &:focus-visible {
+    outline: 1px solid rgb(255 255 255 / 65%);
+    outline-offset: -3px;
+  }
+
+  .quote {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  }
+
+  @media (max-width: 720px) {
+    min-height: 60px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  // 视口较矮时页面内容区固定为 721px，底部文字条与页脚一起放在滚动内容末端
+  @media (max-height: 720px) {
+    top: calc(721px - var(--footer-height, 46px)); // 与页脚顶端对齐
+    bottom: auto;
+    transform: translateY(-100%);
+  }
+
+  // 与页面、页脚保持相同的 391px 内容宽度
+  @media (max-width: 390px) {
+    width: 391px;
   }
 }
 </style>

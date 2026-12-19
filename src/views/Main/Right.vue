@@ -9,6 +9,8 @@
     <Func />
     <!-- 网站链接 -->
     <Link />
+    <!-- 音乐歌词：与左侧社交图标居中同行，左边缘与右栏卡片对齐 -->
+    <Lyrics />
   </div>
 </template>
 
@@ -16,6 +18,7 @@
 import { mainStore } from "@/store";
 import Func from "@/views/Func/index.vue";
 import Link from "@/components/Links.vue";
+import Lyrics from "@/components/Lyrics.vue";
 const store = mainStore();
 
 // 站点链接

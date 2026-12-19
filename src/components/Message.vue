@@ -1,13 +1,9 @@
 <template>
   <!-- 基本信息 -->
   <div class="message">
-    <!-- Logo -->
+    <!-- 手写站点标识 -->
     <div class="logo">
-      <img class="logo-img" :src="siteLogo" alt="logo" />
-      <div :class="{ name: true, 'text-hidden': true, long: siteUrl[0].length >= 6 }">
-        <span class="bg">{{ siteUrl[0] }}</span>
-        <span class="sm">.{{ siteUrl[1] }}</span>
-      </div>
+      <div class="name"><span class="brand">Maplar.cn</span></div>
     </div>
     <!-- 简介 -->
     <div class="description cards" @click="changeBox">
@@ -17,7 +13,7 @@
         </Icon>
         <Transition name="fade" mode="out-in">
           <div :key="descriptionText.hello + descriptionText.text" class="text">
-            <p>{{ descriptionText.hello }}</p>
+            <p v-if="descriptionText.hello" class="hello">{{ descriptionText.hello }}</p>
             <p>{{ descriptionText.text }}</p>
           </div>
         </Transition>
@@ -35,20 +31,6 @@ import { QuoteLeft, QuoteRight } from "@vicons/fa";
 import { Error } from "@icon-park/vue-next";
 import { mainStore } from "@/store";
 const store = mainStore();
-
-// 主页站点logo
-const siteLogo = import.meta.env.VITE_SITE_MAIN_LOGO;
-// 站点链接
-const siteUrl = computed(() => {
-  const url = import.meta.env.VITE_SITE_URL;
-  if (!url) return "imsyy.top".split(".");
-  // 判断协议前缀
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    const urlFormat = url.replace(/^(https?:\/\/)/, "");
-    return urlFormat.split(".");
-  }
-  return url.split(".");
-});
 
 // 简介区域文字
 const descriptionText = reactive({
@@ -91,41 +73,22 @@ watch(
 .message {
   .logo {
     display: flex;
-    flex-direction: row;
+    justify-content: center;
     align-items: center;
     animation: fade 0.5s;
     max-width: 460px;
-    .logo-img {
-      border-radius: 50%;
-      width: 120px;
-    }
     .name {
       width: 100%;
-      padding-left: 22px;
-      transform: translateY(-8px);
-      font-family: "Pacifico-Regular";
-
-      .bg {
-        font-size: 5rem;
-      }
-
-      .sm {
-        margin-left: 6px;
-        font-size: 2rem;
-        @media (min-width: 721px) and (max-width: 789px) {
-          display: none;
-        }
-      }
-    }
-    @media (max-width: 768px) {
-      .logo-img {
-        width: 100px;
-      }
-      .name {
-        height: 128px;
-        .bg {
-          font-size: 4.5rem;
-        }
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .brand {
+        font-family: "MaplarXingkai", "Pacifico-Regular", cursive;
+        font-size: clamp(4rem, 8vw, 6.5rem);
+        font-weight: 400;
+        line-height: 1.15;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
       }
     }
 
@@ -140,9 +103,14 @@ watch(
     max-width: 460px;
     animation: fade 0.5s;
 
-    .content {
-      display: flex;
-      justify-content: space-between;
+      .content {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 78%))
+          drop-shadow(0 2px 8px rgb(0 0 0 / 52%))
+          drop-shadow(0 0 18px rgb(0 0 0 / 32%));
 
       .text {
         margin: 0.75rem 1rem;
@@ -150,10 +118,11 @@ watch(
         margin-right: auto;
         transition: opacity 0.2s;
 
+        .hello {
+          font-family: "Pacifico-Regular";
+        }
         p {
-          &:nth-of-type(1) {
-            font-family: "Pacifico-Regular";
-          }
+          text-wrap: balance;
         }
       }
 
@@ -165,29 +134,48 @@ watch(
       max-width: 100%;
       pointer-events: none;
     }
+
+    // 桌面端静置时完全融入壁纸，鼠标移入才浮出一层薄玻璃
+    @media (min-width: 721px) {
+      &.cards {
+        position: relative;
+        z-index: 0;
+        isolation: isolate;
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transition: transform 0.3s ease;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset: -1px;
+          z-index: -1;
+          border: 1px solid var(--glass-border-hover);
+          border-radius: inherit;
+          background-color: var(--glass-tint-hover);
+          background-image: var(--glass-sheen-hover);
+          box-shadow: var(--glass-shadow-hover);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.3s ease;
+        }
+
+        &:hover::before,
+        &:focus-visible::before {
+          opacity: 1;
+        }
+      }
+
+      .text {
+        font-weight: 500;
+        letter-spacing: 0.012em;
+      }
+    }
   }
-  // @media (max-width: 390px) {
-  //   .logo {
-  //     flex-direction: column;
-  //     .logo-img {
-  //       display: none;
-  //     }
-  //     .name {
-  //       margin-left: 0;
-  //       height: auto;
-  //       transform: none;
-  //       text-align: center;
-  //       .bg {
-  //         font-size: 3.5rem;
-  //       }
-  //       .sm {
-  //         font-size: 1.4rem;
-  //       }
-  //     }
-  //   }
-  //   .description {
-  //     margin-top: 2.5rem;
-  //   }
-  // }
 }
 </style>

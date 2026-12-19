@@ -4,7 +4,6 @@
     <el-row :gutter="20">
       <el-col :span="12">
         <div class="left">
-          <Hitokoto />
           <Music v-if="playerHasId" />
         </div>
       </el-col>
@@ -32,7 +31,6 @@
 import { getCurrentTime } from "@/utils/getTime";
 import { mainStore } from "@/store";
 import Music from "@/components/Music.vue";
-import Hitokoto from "@/components/Hitokoto.vue";
 import Weather from "@/components/Weather.vue";
 
 const store = mainStore();
@@ -144,6 +142,41 @@ onBeforeUnmount(() => {
         overflow-x: hidden;
         white-space: nowrap;
       }
+    }
+  }
+}
+
+// 桌面端的时钟天气卡片使用与音乐、歌词一致的透明玻璃质感
+@media (min-width: 721px) {
+  .function .el-row .right.cards {
+    border-color: var(--glass-border);
+    background-color: var(--glass-tint);
+    background-image: var(--glass-sheen);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    transition:
+      transform 0.3s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+
+    &:hover {
+      border-color: var(--glass-border-hover);
+      background-color: var(--glass-tint-hover);
+      background-image: var(--glass-sheen-hover);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    // 不靠底色遮挡壁纸，只给时间文字加柔和的暗色描影保持清晰
+    .time {
+      text-shadow:
+        0 1px 2px rgb(0 0 0 / 62%),
+        0 2px 10px rgb(0 0 0 / 38%);
+    }
+
+    .weather {
+      text-shadow: 0 1px 3px rgb(0 0 0 / 68%);
     }
   }
 }

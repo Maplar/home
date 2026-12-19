@@ -6,8 +6,12 @@
   <!-- 主界面 -->
   <Transition name="fade" mode="out-in">
     <main id="main" v-if="store.imgLoadStatus">
-      <div class="container" v-show="!store.backgroundShow">
-        <section class="all" v-show="!store.setOpenState">
+      <div
+        class="container"
+        :class="{ 'home-layout': !store.boxOpenState && !store.setOpenState }"
+        v-show="!store.backgroundShow"
+      >
+        <section class="all" :class="{ 'box-open': store.boxOpenState }" v-show="!store.setOpenState">
           <MainLeft />
           <MainRight v-show="!store.boxOpenState" />
           <Box v-show="store.boxOpenState" />
@@ -29,6 +33,8 @@
       <Transition name="fade" mode="out-in">
         <Footer class="f-ter" v-show="!store.backgroundShow && !store.setOpenState" />
       </Transition>
+      <!-- 台词打字机：始终位于页脚正上方 -->
+      <Hitokoto v-show="!store.backgroundShow && !store.setOpenState" />
     </main>
   </Transition>
 </template>
@@ -43,6 +49,7 @@ import MainLeft from "@/views/Main/Left.vue";
 import MainRight from "@/views/Main/Right.vue";
 import Background from "@/components/Background.vue";
 import Footer from "@/components/Footer.vue";
+import Hitokoto from "@/components/Hitokoto.vue";
 import Box from "@/views/Box/index.vue";
 import MoreSet from "@/views/MoreSet/index.vue";
 import cursorInit from "@/utils/cursor.js";
@@ -109,7 +116,7 @@ onMounted(() => {
   const styleTitle1 = "font-size: 20px;font-weight: 600;color: rgb(244,167,89);";
   const styleTitle2 = "font-size:12px;color: rgb(244,167,89);";
   const styleContent = "color: rgb(30,152,255);";
-  const title1 = "無名の主页";
+  const title1 = "枫杨主页";
   const title2 = `
  _____ __  __  _______     ____     __
 |_   _|  \\/  |/ ____\\ \\   / /\\ \\   / /
@@ -151,6 +158,96 @@ onBeforeUnmount(() => {
       justify-content: center;
       align-items: center;
     }
+    // 桌面端采用等宽双栏、三行对齐的布局：先让内容在底部文字条以上的空间里居中
+    @media (min-width: 721px) {
+      &.home-layout {
+        max-width: 1440px;
+        padding-left: clamp(1.5rem, 4vw, 3rem);
+        padding-right: clamp(1.5rem, 4vw, 3rem);
+      }
+      .all:not(.box-open) {
+        display: grid;
+        grid-template-columns: minmax(0, 460px) minmax(0, 600px);
+        grid-template-rows: 165px auto 96px;
+        justify-content: space-between;
+        column-gap: clamp(1.5rem, 4vw, 7.5rem);
+        row-gap: clamp(2.25rem, 5.5vh, 3.75rem);
+        width: 100%;
+        height: calc(100% - var(--footer-height, 46px) - var(--quote-bar-height, 64px));
+        // 给顶部通知留出空间，也让整组内容略低于视觉几何中心
+        padding: clamp(5.25rem, 10vh, 6rem) 0 0;
+        align-content: center;
+        align-items: center;
+
+        // 拆掉两栏及其内部包装层，让卡片和标题直接参与共享网格
+        > .left,
+        > .right,
+        :deep(.message),
+        :deep(.links) {
+          display: contents;
+        }
+
+        // 左栏：品牌标识、简介卡片、社交图标共用一条中轴
+        :deep(.message > .logo) {
+          grid-column: 1;
+          grid-row: 1;
+          align-self: center;
+          justify-content: center;
+          width: 100%;
+          max-width: 100%;
+        }
+        :deep(.message > .logo .name) {
+          width: auto;
+        }
+        :deep(.description) {
+          grid-column: 1;
+          grid-row: 2;
+          align-self: stretch;
+          width: 100%;
+          max-width: 100%;
+          margin-top: 0;
+          padding: 1.25rem 1.5rem;
+        }
+        :deep(.social) {
+          grid-column: 1;
+          grid-row: 3;
+          align-self: center;
+          justify-self: center;
+          max-width: min(460px, 100%);
+          margin-top: 0;
+        }
+
+        // 右栏：音乐/时钟、博客入口、音乐歌词；简介与博客、社交图标与歌词逐行对齐
+        :deep(.function) {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        :deep(.links > .link-all) {
+          grid-column: 2;
+          grid-row: 2;
+          align-self: stretch;
+          display: flex;
+        }
+        :deep(.links > .link-all .item) {
+          height: auto !important;
+          min-height: 128px;
+          flex: 1;
+        }
+        :deep(.right > .music-lyrics) {
+          grid-column: 2;
+          grid-row: 3;
+          align-self: center;
+        }
+      }
+
+      // 中等宽度的桌面视口：双栏按比例收拢，仍保持通透的栏间留白
+      @media (max-width: 1230px) {
+        .all:not(.box-open) {
+          grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr);
+          column-gap: clamp(2rem, 5vw, 4rem);
+        }
+      }
+    }
     .more {
       position: fixed;
       top: 0;
@@ -171,7 +268,8 @@ onBeforeUnmount(() => {
     display: flex;
     justify-content: center;
     align-items: center;
-    top: 84%;
+    // 跟随底部文字条的实际高度，始终悬浮在文字条上方 8px
+    bottom: calc(var(--footer-height, 46px) + var(--quote-bar-height, 68px) + 8px);
     left: calc(50% - 28px);
     width: 56px;
     height: 34px;
@@ -222,14 +320,15 @@ onBeforeUnmount(() => {
       }
     }
     .menu {
-      top: 605.64px; // 721px * 0.84
       left: 170.5px; // 391 * 0.5 - 25px
+      // 矮屏下内容仍按 721px 排版，菜单需跟随后者，不能只按可视高度贴底
+      bottom: calc(var(--footer-height, 64px) + var(--quote-bar-height, 60px) + 100vh - 717px);
       @media (min-width: 391px) {
         left: calc(50% - 25px);
       }
     }
     .f-ter {
-      top: 675px; // 721px - 46px
+      top: calc(721px - var(--footer-height, 46px));
       @media (min-width: 391px) {
         padding-left: 6px;
       }

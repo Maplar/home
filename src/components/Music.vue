@@ -9,12 +9,9 @@
     role="region"
     aria-label="音乐播放器"
   >
-    <!-- 复用主页原有的 APlayer 播放引擎与 .env 歌单配置 -->
+    <!-- 基于 APlayer 的播放引擎，歌单与播放选项统一读取 src/config/musicConfig.js -->
     <Player
       ref="playerRef"
-      :songServer="playerData.server"
-      :songType="playerData.type"
-      :songId="playerData.id"
       :volume="volumeNum"
       @ready="handleReady"
       @trackchange="handleTrackChange"
@@ -268,15 +265,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import Player from "@/components/Player.vue";
+import { musicPlayerConfig } from "@/config/musicConfig";
 import { mainStore } from "@/store";
 
 const store = mainStore();
 const playerRef = ref(null);
-const playerData = reactive({
-  server: import.meta.env.VITE_SONG_SERVER,
-  type: import.meta.env.VITE_SONG_TYPE,
-  id: import.meta.env.VITE_SONG_ID,
-});
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -359,10 +352,12 @@ const progressPercent = computed(() => {
   return clamp(displayTime.value / duration.value) * 100;
 });
 
-// 音量：保持旧版主页的持久化字段 musicVolume
+// 音量：优先使用用户调整后保存的 musicVolume，否则使用音乐配置中的音量
+const configuredVolume = Number(musicPlayerConfig.volume);
+const fallbackVolume = Number.isFinite(configuredVolume) ? clamp(configuredVolume) : 0.7;
 const storedVolume = Number(store.musicVolume);
 const volumeNum = ref(
-  Number.isFinite(storedVolume) && storedVolume > 0 ? clamp(storedVolume) : 0.7,
+  Number.isFinite(storedVolume) && storedVolume > 0 ? clamp(storedVolume) : fallbackVolume,
 );
 const muted = ref(false);
 const displayVolume = computed(() => (muted.value ? 0 : volumeNum.value));
@@ -385,7 +380,7 @@ const toggleMute = () => {
   setMutedState(!muted.value);
 };
 
-// 播放模式：沿用设置面板的 playerLoop / playerOrder 字段
+// 播放模式：初始值来自 musicPlayerConfig.playMode，设置面板与按钮可在本次会话内调整
 const playMode = computed(() => {
   if (store.playerOrder === "random") return "random";
   if (store.playerLoop === "one") return "one";

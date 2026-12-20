@@ -4,7 +4,7 @@
     <el-row :gutter="20">
       <el-col :span="12">
         <div class="left">
-          <Music v-if="playerHasId" />
+          <Music v-if="showMusicPlayer" />
         </div>
       </el-col>
       <el-col :span="12">
@@ -30,6 +30,7 @@
 <script setup>
 import { getCurrentTime } from "@/utils/getTime";
 import { mainStore } from "@/store";
+import { musicPlayerConfig } from "@/config/musicConfig";
 import Music from "@/components/Music.vue";
 import Weather from "@/components/Weather.vue";
 
@@ -39,8 +40,8 @@ const store = mainStore();
 const currentTime = ref({});
 const timeInterval = ref(null);
 
-// 播放器 id
-const playerHasId = import.meta.env.VITE_SONG_ID;
+// 是否在侧边栏显示音乐播放器组件
+const showMusicPlayer = musicPlayerConfig.showInSidebar !== false;
 
 // 更新时间
 const updateTimeData = () => {

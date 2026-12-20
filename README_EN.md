@@ -73,18 +73,14 @@ It can also be replaced by other methods
 >This project uses the `Aplayer` music player based on `MetingJS` for quick song list customization  
 >*Only supported in **Mainland China**
 
-Please change the song related parameters in the `.env` file to customize the song list
+Configure the music player in `musicPlayerConfig` in [`src/config/musicConfig.js`](src/config/musicConfig.js). The old `VITE_SONG_*` variables in `.env` are no longer used.
 
-```bash
-# Songs API address
-VITE_SONG_API = "https://api-meting.imsyy.top"
-# Song server ( netease-netease, tencent-qq music )
-VITE_SONG_SERVER = "netease"
-# Playback type ( song-song, playlist-playlist, album-album, search-search, artist-artist )
-VITE_SONG_TYPE = "playlist"
-# Playback ID
-VITE_SONG_ID = "7452421335"
-```
+- `mode`: `"meting"` loads the playlist from the Meting API; `"local"` uses `local.playlist`
+- `meting`: configure `api`, `server`, `type`, `id`, optional `auth`, and `fallbackApis`; fallback APIs are tried in order for the playlist and used as alternate audio sources when a track fails to load
+- `volume` and `playMode` (`"list"`, `"one"`, `"random"`): default volume and startup playback mode
+- `showInSidebar` and `showFloatingLyrics`: show the homepage music card and the floating lyrics
+
+`showInNavbar` and `showLyrics` are kept for Firefly configuration compatibility. This homepage has no separate navbar music entry, and its lyrics engine feeds the floating lyrics display.
 
 ### Fonts
 

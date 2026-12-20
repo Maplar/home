@@ -24,7 +24,6 @@
       @timeupdate="onTimeUp"
       @durationchange="onTimeUp"
       @listswitch="onSwitch"
-      @error="onAudioError"
     />
   </div>
 </template>
@@ -32,7 +31,8 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { PlayWrong } from "@icon-park/vue-next";
-import { getPlayerList } from "@/api";
+import { getPlayerList, getTrackPlaybackUrls } from "@/api";
+import { musicPlayerConfig } from "@/config/musicConfig";
 import { mainStore } from "@/store";
 import APlayer from "@worstone/vue-aplayer";
 
@@ -48,23 +48,8 @@ const props = defineProps({
   // 默认音量
   volume: {
     type: Number,
-    default: 0.7,
+    default: musicPlayerConfig.volume ?? 0.7,
     validator: (value) => value >= 0 && value <= 1,
-  },
-  // 歌曲服务器 ( netease-网易云, tencent-qq音乐 )
-  songServer: {
-    type: String,
-    default: "netease",
-  },
-  // 播放类型 ( song-歌曲, playlist-播放列表, album-专辑, search-搜索, artist-艺术家 )
-  songType: {
-    type: String,
-    default: "playlist",
-  },
-  // 歌单 id，由主页 .env 中的 VITE_SONG_* 配置传入
-  songId: {
-    type: String,
-    default: "7452421335",
   },
   // 保留原有属性，兼容外部调用
   listFolded: {
@@ -84,6 +69,8 @@ let lyricSource = null;
 let lyricLines = [];
 let lastLyricIndex = -1;
 let lastLyricStatus = "";
+// 当前歌曲的主音源失败后，记录下一次要尝试的备用音源
+const audioRetry = { track: null, nextSource: 1 };
 
 const currentInstance = () => player.value;
 
@@ -146,7 +133,7 @@ const applyPlaybackSettings = () => {
 // 歌单请求完成后，APlayer 才会挂载
 onMounted(async () => {
   try {
-    const songs = await getPlayerList(props.songServer, props.songType, props.songId);
+    const songs = await getPlayerList(musicPlayerConfig);
     if (disposed) return;
     if (!Array.isArray(songs) || songs.length === 0) {
       throw new Error("播放列表为空");
@@ -173,6 +160,9 @@ onMounted(async () => {
 
 const onInit = () => {
   applyPlaybackSettings();
+  // 在 APlayer 自身的 error 监听之后处理音源失败：此时它已安排自动切歌，
+  // 可以在尝试备用音源时同步取消该计时，避免仍在加载的备用音源被切走。
+  currentInstance()?.audioRef?.addEventListener("error", onAudioError);
   emit("loading", false);
   emit("ready", playList.value);
   syncTrack();
@@ -180,6 +170,8 @@ const onInit = () => {
 };
 
 const onSwitch = (index) => {
+  audioRetry.track = playList.value[index] || null;
+  audioRetry.nextSource = 1;
   syncTrack(index);
   onTimeUp();
   // listswitch 在 APlayer 切换内部曲目索引前触发，等本轮切换完成再读取新歌词
@@ -248,9 +240,32 @@ const onTimeUp = () => {
 };
 
 const onAudioError = () => {
+  const instance = currentInstance();
+  const index = instance?.aplayer.index ?? 0;
+  const track = playList.value[index];
+
+  if (instance && track) {
+    if (audioRetry.track !== track) {
+      audioRetry.track = track;
+      audioRetry.nextSource = 1;
+    }
+    const urls = getTrackPlaybackUrls(track, musicPlayerConfig);
+    if (audioRetry.nextSource < urls.length) {
+      const nextUrl = urls[audioRetry.nextSource++];
+      const shouldResume = Boolean(instance.audioStatus?.playStatus) || !instance.audioRef.paused;
+      clearTimeout(instance.skipForwardTimeout);
+      console.warn(`歌曲「${track.name}」音源加载失败，尝试备用音源 ${nextUrl}`);
+      instance.setAudio({ ...track, url: nextUrl, type: "normal" });
+      if (shouldResume) {
+        emit("loading", true);
+        instance.play();
+      }
+      return;
+    }
+  }
+
   emit("loading", false);
   const total = playList.value.length;
-  const index = currentInstance()?.aplayer.index ?? 0;
   const notice = total > 1 ? "播放歌曲出现错误，播放器将在 2s 后进行下一首" : "播放歌曲出现错误";
   ElMessage({
     message: notice,

@@ -2,10 +2,10 @@
   <!-- 音乐歌词：复用 Firefly 悬浮歌词的三行居中、渐隐与随播放进度滚动 -->
   <section
     class="music-lyrics"
-    :class="[`is-${status}`, { 'is-hidden': !store.playerLrcShow }]"
+    :class="[`is-${status}`, { 'is-hidden': !showFloatingLyrics }]"
     role="region"
     aria-label="音乐歌词"
-    :aria-hidden="!store.playerLrcShow ? 'true' : undefined"
+    :aria-hidden="!showFloatingLyrics ? 'true' : undefined"
   >
     <div v-if="status === 'ready'" class="lyrics-viewport">
       <div class="lyrics-track" :style="trackStyle">
@@ -33,10 +33,14 @@
 
 <script setup>
 import { computed } from "vue";
+import { musicPlayerConfig } from "@/config/musicConfig";
 import { mainStore } from "@/store";
 
 const store = mainStore();
 const status = computed(() => store.musicLyricStatus);
+const showFloatingLyrics = computed(
+  () => musicPlayerConfig.showFloatingLyrics !== false && store.playerLrcShow,
+);
 // 与样式中的行高、可视三行保持一致，首句和末句也能滚动到正中
 const LINE_HEIGHT = 26;
 const VISIBLE_LINES = 3;

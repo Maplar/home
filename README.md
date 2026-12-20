@@ -149,18 +149,15 @@ const siteIcon = {
 > 本项目采用了基于 `MetingJS` 的 `Aplayer` 音乐播放器，可实现快速自定义歌单  
 > \*仅支持 **中国大陆地区**
 
-请在 `.env` 文件中更改歌曲相关参数即可实现自定义歌单列表
+音乐播放器统一在 [`src/config/musicConfig.js`](src/config/musicConfig.js) 的 `musicPlayerConfig` 中配置，无需再在 `.env` 中填写 `VITE_SONG_*`：
 
-```bash
-# 歌曲 API 地址
-VITE_SONG_API = "https://api-meting.imsyy.top"
-# 歌曲服务器 ( netease-网易云, tencent-qq音乐 )
-VITE_SONG_SERVER = "netease"
-# 播放类型 ( song-歌曲, playlist-播放列表, album-专辑, search-搜索, artist-艺术家 )
-VITE_SONG_TYPE = "playlist"
-# 播放 ID
-VITE_SONG_ID = "7452421335"
-```
+- `mode`：`"meting"` 使用 Meting API，`"local"` 使用 `local.playlist` 中的本地音乐
+- `meting.api`、`meting.server`、`meting.type`、`meting.id`、`meting.auth`：主歌单接口及音乐平台、类型、歌单 ID、可选认证 token
+- `meting.fallbackApis`：主接口请求失败或返回空歌单时依次尝试的备用接口；主音源加载失败时也会用它们的 `type=url` 地址重试同一首歌
+- `volume`：默认音量（0–1），用户调整后的音量会保存在浏览器中；`playMode`：启动时的播放模式，支持 `"list"`、`"one"`、`"random"`
+- `showInSidebar`、`showFloatingLyrics`：是否在主页侧边区域显示音乐组件、是否显示底部悬浮歌词（保持 `true`，并在 `src/store/index.js` 中同步歌词状态）
+
+`showInNavbar` 与 `showLyrics` 为兼容 Firefly 配置保留的字段；当前主页没有独立的导航栏音乐入口，播放器歌词引擎由悬浮歌词使用。
 
 ### 字体
 

@@ -1,4 +1,10 @@
 import { defineStore } from "pinia";
+import { musicPlayerConfig } from "@/config/musicConfig";
+
+// 音量和播放模式默认取音乐配置；音量仍可在设置中调整并持久化
+const configuredVolume = Number(musicPlayerConfig.volume);
+const initialVolume = Number.isFinite(configuredVolume) ? configuredVolume : 0.7;
+const initialPlayMode = musicPlayerConfig.playMode;
 
 export const mainStore = defineStore("main", {
   state: () => {
@@ -8,7 +14,7 @@ export const mainStore = defineStore("main", {
       coverType: "0", // 壁纸种类
       siteStartShow: false, // 建站日期显示
       musicIsOk: false, // 音乐是否加载完成
-      musicVolume: 0, // 音乐音量;
+      musicVolume: initialVolume, // 音乐音量
       backgroundShow: false, // 壁纸展示状态
       boxOpenState: false, // 盒子开启状态
       mobileOpenState: false, // 移动端开启状态
@@ -18,14 +24,14 @@ export const mainStore = defineStore("main", {
       playerTitle: null, // 当前播放歌曲名
       playerArtist: null, // 当前播放歌手名
       playerLrc: "歌词加载中", // 当前播放歌词
-      playerLrcShow: true, // 是否显示音乐歌词
+      playerLrcShow: musicPlayerConfig.showFloatingLyrics !== false, // 是否显示底部悬浮歌词
       musicLyrics: [], // 当前歌曲的逐行歌词
       musicLyricIndex: -1, // 当前高亮的歌词行
       musicLyricStatus: "idle", // 歌词状态：idle / loading / ready / unavailable
       footerBlur: true, // 底栏模糊
       playerAutoplay: false, // 是否自动播放
-      playerLoop: "all", // 循环播放 "all", "one", "none"
-      playerOrder: "list", // 循环顺序 "list", "random"
+      playerLoop: initialPlayMode === "one" ? "one" : "all", // 循环播放 "all", "one", "none"
+      playerOrder: initialPlayMode === "random" ? "random" : "list", // 循环顺序 "list", "random"
     };
   },
   getters: {
@@ -89,11 +95,8 @@ export const mainStore = defineStore("main", {
       "coverType",
       "musicVolume",
       "siteStartShow",
-      "playerLrcShow",
       "footerBlur",
       "playerAutoplay",
-      "playerLoop",
-      "playerOrder",
     ],
   },
 });

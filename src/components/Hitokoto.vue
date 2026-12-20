@@ -26,7 +26,7 @@ import TypewriterText from "@/components/TypewriterText.vue";
 const quoteBarRef = ref(null);
 let barResizeObserver = null;
 
-// 与联系方式胶囊中的“博客”入口共用同一个目标地址，避免两处链接不一致
+// 与桌面端博客卡片、手机端联系方式中的“博客”入口共用同一个目标地址，避免各处链接不一致
 const blogUrl = socialLinks.find((item) => item.name === "Blog")?.url || "https://blog.maplar.cn/";
 
 // 把文字条的实际高度同步给页面，移动端菜单据此始终停留在文字条上方

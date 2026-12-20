@@ -2,6 +2,8 @@
   <div id="mobile-features-panel" :class="store.mobileOpenState ? 'right' : 'right hidden'">
     <!-- 功能区 -->
     <Func />
+    <!-- 桌面端保留独立博客卡片；手机端隐藏，博客入口合并到首页联系方式中 -->
+    <Links class="desktop-blog" />
     <!-- 音乐歌词 -->
     <Lyrics />
   </div>
@@ -10,6 +12,7 @@
 <script setup>
 import { mainStore } from "@/store";
 import Func from "@/views/Func/index.vue";
+import Links from "@/components/Links.vue";
 import Lyrics from "@/components/Lyrics.vue";
 const store = mainStore();
 </script>
@@ -27,6 +30,10 @@ const store = mainStore();
     margin-left: 0;
     width: 100%;
     &.hidden {
+      display: none;
+    }
+    // 手机端不生成独立博客卡片，博客入口只出现在首页联系方式胶囊中
+    > .desktop-blog {
       display: none;
     }
   }

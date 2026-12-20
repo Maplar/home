@@ -11,6 +11,7 @@
         :rel="isExternal(item.url) ? 'noopener noreferrer' : undefined"
         :title="item.tip"
         :aria-label="`${item.label || item.name}：${item.tip}`"
+        :class="{ 'is-mobile-entry': item.name === 'Blog' }"
         @mouseenter="socialTip = item.tip"
         @mouseleave="socialTip = '通过这里联系我吧'"
       >
@@ -123,7 +124,14 @@ const isExternal = (url) => /^https?:\/\//i.test(url);
     }
   }
 
-  // 手机端把四个入口收进一条带文字说明的玻璃胶囊，和品牌组成统一的上方身份区
+  // 桌面端博客保留为右栏独立卡片，联系方式只显示 GitHub、哔哩哔哩和邮件
+  @media (min-width: 721px) {
+    .link a.is-mobile-entry {
+      display: none;
+    }
+  }
+
+  // 手机端把四个入口（含博客）收进一条带文字说明的玻璃胶囊，和品牌组成统一的上方身份区
   @media (max-width: 720px) {
     margin-top: 14px;
     max-width: 100%;

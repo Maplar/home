@@ -229,7 +229,8 @@ onBeforeUnmount(() => {
         // 拆掉两栏及其内部包装层，让卡片和标题直接参与共享网格
         > .left,
         > .right,
-        :deep(.message) {
+        :deep(.message),
+        :deep(.links) {
           display: contents;
         }
 
@@ -267,6 +268,18 @@ onBeforeUnmount(() => {
         :deep(.function) {
           grid-column: 2;
           grid-row: 1;
+        }
+        // 桌面端保留独立的博客入口卡片，与左栏简介同一行
+        :deep(.links > .link-all) {
+          grid-column: 2;
+          grid-row: 2;
+          align-self: stretch;
+          display: flex;
+        }
+        :deep(.links > .link-all .item) {
+          height: auto !important;
+          min-height: 128px;
+          flex: 1;
         }
         :deep(.right > .music-lyrics) {
           grid-column: 2;

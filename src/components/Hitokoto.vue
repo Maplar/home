@@ -20,14 +20,14 @@
 
 <script setup>
 import typewriterTexts from "@/assets/typewriterTexts.json";
-import siteLinks from "@/assets/siteLinks.json";
+import socialLinks from "@/assets/socialLinks.json";
 import TypewriterText from "@/components/TypewriterText.vue";
 
 const quoteBarRef = ref(null);
 let barResizeObserver = null;
 
-// 与“博客”卡片共用同一个目标地址，避免两处链接不一致
-const blogUrl = siteLinks.find((item) => item.icon === "Blog")?.link || "https://blog.maplar.cn/";
+// 与联系方式胶囊中的“博客”入口共用同一个目标地址，避免两处链接不一致
+const blogUrl = socialLinks.find((item) => item.name === "Blog")?.url || "https://blog.maplar.cn/";
 
 // 把文字条的实际高度同步给页面，移动端菜单据此始终停留在文字条上方
 const syncBarHeight = () => {
@@ -111,15 +111,10 @@ onBeforeUnmount(() => {
   }
 
   // 视口较矮时页面内容区固定为 721px，底部文字条与页脚一起放在滚动内容末端
-  @media (max-height: 720px) {
+  @media (min-width: 721px) and (max-height: 720px) {
     top: calc(721px - var(--footer-height, 46px)); // 与页脚顶端对齐
     bottom: auto;
     transform: translateY(-100%);
-  }
-
-  // 与页面、页脚保持相同的 391px 内容宽度
-  @media (max-width: 390px) {
-    width: 391px;
   }
 }
 </style>

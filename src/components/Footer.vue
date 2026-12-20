@@ -161,7 +161,14 @@ onBeforeUnmount(() => {
       font-size: 0.9rem;
     }
   }
-  @media (max-height: 720px) {
+  @media (max-width: 370px) {
+    // 窄屏上略收字号，版权行保持单行，避免页脚挤占内容舞台
+    .credit {
+      font-size: 0.85rem;
+      letter-spacing: -0.005em;
+    }
+  }
+  @media (min-width: 721px) and (max-height: 720px) {
     // 高度由文字内容决定；上方位置由主容器按 --footer-height 计算
     bottom: auto;
   }

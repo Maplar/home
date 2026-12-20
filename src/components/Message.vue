@@ -132,7 +132,20 @@ watch(
     }
     @media (max-width: 720px) {
       max-width: 100%;
+      padding: 12px 6px;
       pointer-events: none;
+      border-color: rgb(255 255 255 / 12%);
+      background-color: rgb(10 17 24 / 44%);
+      box-shadow: 0 10px 28px rgb(0 0 0 / 14%);
+      -webkit-backdrop-filter: blur(16px) saturate(112%);
+      backdrop-filter: blur(16px) saturate(112%);
+
+      // 手机端简介收紧为更矮的横向卡片：减小上下留白、行距和引号占位，让一句话尽量落在两行内
+      .content .text {
+        margin: 8px 0 8px 4px;
+        font-size: clamp(0.9rem, 4vw, 0.9375rem);
+        line-height: 28px;
+      }
     }
 
     // 桌面端静置时完全融入壁纸，鼠标移入才浮出一层薄玻璃
@@ -174,6 +187,16 @@ watch(
       .text {
         font-weight: 500;
         letter-spacing: 0.012em;
+      }
+    }
+
+    // 超窄屏收紧行距与内边距，让居中的首页身份区和底部简介仍能同时完整呈现
+    @media (max-width: 359px) {
+      padding: 8px 5px;
+
+      .content .text {
+        margin: 6px 0 6px 4px;
+        line-height: 24px;
       }
     }
   }

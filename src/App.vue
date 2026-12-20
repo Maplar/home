@@ -11,7 +11,12 @@
         :class="{ 'home-layout': !store.boxOpenState && !store.setOpenState }"
         v-show="!store.backgroundShow"
       >
-        <section class="all" :class="{ 'box-open': store.boxOpenState }" v-show="!store.setOpenState">
+        <section
+          ref="contentRef"
+          class="all"
+          :class="{ 'box-open': store.boxOpenState, 'features-open': store.mobileOpenState }"
+          v-show="!store.setOpenState"
+        >
           <MainLeft />
           <MainRight v-show="!store.boxOpenState" />
           <Box v-show="store.boxOpenState" />
@@ -20,15 +25,46 @@
           <MoreSet />
         </section>
       </div>
-      <!-- 移动端菜单按钮 -->
-      <Icon
-        class="menu"
-        size="24"
+      <!-- 移动端页面切换：带文字的独立按钮，不再使用无说明的汉堡/X 图标 -->
+      <nav
+        class="mobile-tabs"
+        aria-label="页面切换"
         v-show="!store.backgroundShow"
-        @click="store.mobileOpenState = !store.mobileOpenState"
       >
-        <component :is="store.mobileOpenState ? CloseSmall : HamburgerButton" />
-      </Icon>
+        <span
+          class="mobile-tabs__thumb"
+          :class="{ 'is-features': store.mobileOpenState }"
+          aria-hidden="true"
+        ></span>
+        <button
+          type="button"
+          class="mobile-tab"
+          :class="{ 'is-active': !store.mobileOpenState }"
+          :aria-current="!store.mobileOpenState ? 'page' : undefined"
+          aria-controls="mobile-home-panel"
+          @click="setMobileView(false)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3.1 2.8 10.5l1.4 1.6L6 10.8V20h4.7v-5.6h2.6V20H18v-9.2l1.8 1.3 1.4-1.6L12 3.1Z"
+            />
+          </svg>
+          <span>首页</span>
+        </button>
+        <button
+          type="button"
+          class="mobile-tab"
+          :class="{ 'is-active': store.mobileOpenState }"
+          :aria-current="store.mobileOpenState ? 'page' : undefined"
+          aria-controls="mobile-features-panel"
+          @click="setMobileView(true)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h6.5v6.5H4V4Zm9.5 0H20v6.5h-6.5V4ZM4 13.5h6.5V20H4v-6.5Zm9.5 0H20V20h-6.5v-6.5Z" />
+          </svg>
+          <span>功能</span>
+        </button>
+      </nav>
       <!-- 页脚 -->
       <Transition name="fade" mode="out-in">
         <Footer class="f-ter" v-show="!store.backgroundShow && !store.setOpenState" />
@@ -41,9 +77,7 @@
 
 <script setup>
 import { helloInit, checkDays } from "@/utils/getTime.js";
-import { HamburgerButton, CloseSmall } from "@icon-park/vue-next";
 import { mainStore } from "@/store";
-import { Icon } from "@vicons/utils";
 import Loading from "@/components/Loading.vue";
 import MainLeft from "@/views/Main/Left.vue";
 import MainRight from "@/views/Main/Right.vue";
@@ -56,6 +90,16 @@ import cursorInit from "@/utils/cursor.js";
 import config from "@/../package.json";
 
 const store = mainStore();
+const contentRef = ref(null);
+
+// 切换手机端界面，并把内容区滚回顶部，避免保留上一页的滚动位置
+const setMobileView = (showFeatures) => {
+  if (store.mobileOpenState === showFeatures) return;
+  store.mobileOpenState = showFeatures;
+  nextTick(() => {
+    if (contentRef.value) contentRef.value.scrollTop = 0;
+  });
+};
 
 // 页面宽度
 const getWidth = () => {
@@ -144,6 +188,9 @@ onBeforeUnmount(() => {
   transition: transform 0.3s;
   animation: fade-blur-main-in 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   animation-delay: 0.5s;
+  .mobile-tabs {
+    display: none;
+  }
   .container {
     width: 100%;
     height: 100vh;
@@ -182,8 +229,7 @@ onBeforeUnmount(() => {
         // 拆掉两栏及其内部包装层，让卡片和标题直接参与共享网格
         > .left,
         > .right,
-        :deep(.message),
-        :deep(.links) {
+        :deep(.message) {
           display: contents;
         }
 
@@ -217,21 +263,10 @@ onBeforeUnmount(() => {
           margin-top: 0;
         }
 
-        // 右栏：音乐/时钟、博客入口、音乐歌词；简介与博客、社交图标与歌词逐行对齐
+        // 右栏：首行音乐与时钟，末行音乐歌词；简介与社交图标仍落在左栏中轴
         :deep(.function) {
           grid-column: 2;
           grid-row: 1;
-        }
-        :deep(.links > .link-all) {
-          grid-column: 2;
-          grid-row: 2;
-          align-self: stretch;
-          display: flex;
-        }
-        :deep(.links > .link-all .item) {
-          height: auto !important;
-          min-height: 128px;
-          flex: 1;
         }
         :deep(.right > .music-lyrics) {
           grid-column: 2;
@@ -263,32 +298,8 @@ onBeforeUnmount(() => {
       padding: 0 2vw;
     }
   }
-  .menu {
-    position: absolute;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    // 跟随底部文字条的实际高度，始终悬浮在文字条上方 8px
-    bottom: calc(var(--footer-height, 46px) + var(--quote-bar-height, 68px) + 8px);
-    left: calc(50% - 28px);
-    width: 56px;
-    height: 34px;
-    background: rgb(0 0 0 / 20%);
-    backdrop-filter: blur(10px);
-    border-radius: 6px;
-    transition: transform 0.3s;
-    animation: fade 0.5s;
-    &:active {
-      transform: scale(0.95);
-    }
-    .i-icon {
-      transform: translateY(2px);
-    }
-    @media (min-width: 721px) {
-      display: none;
-    }
-  }
-  @media (max-height: 720px) {
+  // 矮屏桌面端仍保留按 721px 排版的滚动方案；手机端由下方独立适配
+  @media (min-width: 721px) and (max-height: 720px) {
     overflow-y: auto;
     overflow-x: hidden;
     .container {
@@ -319,14 +330,6 @@ onBeforeUnmount(() => {
         }
       }
     }
-    .menu {
-      left: 170.5px; // 391 * 0.5 - 25px
-      // 矮屏下内容仍按 721px 排版，菜单需跟随后者，不能只按可视高度贴底
-      bottom: calc(var(--footer-height, 64px) + var(--quote-bar-height, 60px) + 100vh - 717px);
-      @media (min-width: 391px) {
-        left: calc(50% - 25px);
-      }
-    }
     .f-ter {
       top: calc(721px - var(--footer-height, 46px));
       @media (min-width: 391px) {
@@ -334,19 +337,228 @@ onBeforeUnmount(() => {
       }
     }
   }
-  @media (max-width: 390px) {
-    overflow-x: auto;
+    // 手机端：首页品牌头部 + 居中的单一内容舞台 + 底部文字标签切换
+  @media (max-width: 720px) {
+    // 主界面本身是独立层级；歌单展开时临时抬到页面切换栏之上，避免歌单尾部被遮挡
+    &:has(.music-widget.drawer-open) {
+      z-index: 20;
+    }
+
+    --mobile-brand-top: max(52px, calc(env(safe-area-inset-top, 0px) + 40px));
+    --mobile-brand-height: 56px;
+    --mobile-nav-height: 56px;
+    --mobile-nav-gap: 10px;
+    --mobile-stage-top: calc(var(--mobile-brand-top) + var(--mobile-brand-height) + 14px);
+    --mobile-stage-bottom: calc(
+      var(--footer-height, 60px) + var(--quote-bar-height, 60px) + var(--mobile-nav-height) +
+        var(--mobile-nav-gap) + 12px
+    );
+    --mobile-home-brand-size: clamp(3.5rem, 16vw, 4.15rem);
+    --mobile-home-social-gap: 20px;
+    --mobile-home-dock-height: 54px;
+    --mobile-feature-center-offset: 0px;
+    overflow: hidden;
+
+    .mobile-tabs {
+      position: absolute;
+      left: 50%;
+      bottom: calc(
+        var(--footer-height, 60px) + var(--quote-bar-height, 60px) + var(--mobile-nav-gap)
+      );
+      z-index: 6;
+      width: min(236px, calc(100% - 40px));
+      height: var(--mobile-nav-height);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 999px;
+      background: rgb(14 20 27 / 58%);
+      box-shadow:
+        0 8px 24px rgb(0 0 0 / 22%),
+        inset 0 1px 0 rgb(255 255 255 / 12%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      backdrop-filter: blur(18px) saturate(125%);
+      transform: translateX(-50%);
+      animation: fade 0.5s;
+
+      &__thumb {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 4px;
+        width: calc(50% - 4px);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 22%);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 20%),
+          0 2px 8px rgb(0 0 0 / 16%);
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+        &.is-features {
+          transform: translateX(100%);
+        }
+      }
+    }
+
+    .mobile-tab {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgb(255 255 255 / 72%);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.25s ease;
+
+      svg {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        display: block;
+        fill: currentColor;
+      }
+
+      &.is-active {
+        color: #fff;
+        font-weight: 600;
+      }
+
+      &:focus-visible {
+        outline: 2px solid rgb(255 255 255 / 85%);
+        outline-offset: 2px;
+      }
+    }
+
     .container {
-      width: 391px;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+
+      .all:not(.box-open) {
+        position: absolute;
+        top: var(--mobile-stage-top);
+        bottom: var(--mobile-stage-bottom);
+        left: 0;
+        width: 100%;
+        height: auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        // 功能页不显示品牌：舞台向上延伸到原品牌锚点，由时钟天气占据页首
+        &.features-open {
+          top: var(--mobile-brand-top);
+        }
+      }
     }
-    .menu {
-      left: 167.5px; // 391px * 0.5 - 28px
+
+    // 歌单是播放器卡片的浮层，展开时允许其越过可滚动内容区的边界完整显示
+    &:has(.music-widget.drawer-open) .container .all:not(.box-open) {
+      overflow: visible;
     }
-    .f-ter {
-      width: 391px;
+
+    // 内容不足时上下等量留白，超出时从顶部开始滚动（不会裁掉顶部）
+    :deep(.all > .left),
+    :deep(.all > .right) {
+      flex: none;
+      margin-block: auto;
     }
-    @media (min-height: 721px) {
-      overflow-y: hidden;
+
+    // 功能页右栏占满舞台，让时钟天气固定在页首、音乐在主视觉区居中
+    :deep(.all.features-open > .right) {
+      height: 100%;
+      margin-block: 0;
+    }
+
+    // 品牌只由共用头部展示；桌面端的旧 Logo 保留但手机端不重复出现
+    :deep(.message > .logo),
+    :deep(.right > .logo) {
+      display: none;
+    }
+
+    // 手机端简介不再保留桌面悬停玻璃效果所需的额外间距
+    :deep(.message .description) {
+      margin-top: 0;
+    }
+  }
+
+  // 矮屏手机（如 375×667）：压缩固定区域和卡片留白，尽量一屏呈现完整内容
+  @media (max-width: 720px) and (max-height: 740px) {
+    --mobile-brand-top: max(42px, calc(env(safe-area-inset-top, 0px) + 32px));
+    --mobile-brand-height: 46px;
+    --mobile-nav-height: 54px;
+    --mobile-nav-gap: 8px;
+    --mobile-home-brand-size: clamp(3.15rem, 15vw, 3.7rem);
+    --mobile-home-social-gap: 18px;
+    --mobile-stage-top: calc(var(--mobile-brand-top) + var(--mobile-brand-height) + 10px);
+    --mobile-stage-bottom: calc(
+      var(--footer-height, 60px) + var(--quote-bar-height, 60px) + var(--mobile-nav-height) +
+        var(--mobile-nav-gap) + 10px
+    );
+
+    .mobile-tab {
+      gap: 6px;
+      font-size: 0.8rem;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  // 更矮的屏幕（如 360×640）：仍保留 44px 以上的触控目标，只压缩留白与卡片高度
+  @media (max-width: 720px) and (max-height: 660px) {
+    --mobile-brand-top: max(40px, calc(env(safe-area-inset-top, 0px) + 30px));
+    --mobile-brand-height: 44px;
+    --mobile-stage-top: calc(var(--mobile-brand-top) + var(--mobile-brand-height) + 8px);
+  }
+
+  // 超矮屏给放大的品牌和底部卡片留出间距，避免品牌、图标与卡片相互挤压
+  @media (max-width: 720px) and (max-height: 660px) {
+    --mobile-home-social-gap: 16px;
+    --mobile-feature-center-offset: 4px;
+  }
+  // 超窄屏的社交胶囊改为图标在上，胶囊本身增高 2px
+  @media (max-width: 720px) and (max-width: 359px) {
+    --mobile-home-dock-height: 56px;
+    --mobile-home-social-gap: 12px;
+  }
+  @media (max-width: 720px) and (max-height: 600px) {
+    --mobile-feature-center-offset: 6px;
+  }
+
+  // 超矮屏需要滚动时给底部悬浮歌词留出位置，滚到底也能完整露出歌词卡片
+  @media (max-width: 720px) and (max-height: 600px) {
+    .container .all:not(.box-open).features-open {
+      padding-bottom: 56px;
     }
   }
 }

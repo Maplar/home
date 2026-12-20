@@ -140,9 +140,15 @@ export const getTrackPlaybackUrls = (track, config = musicPlayerConfig) => {
  * 天气
  */
 
-// 获取高德地理位置信息
-export const getAdcode = async (key) => {
-  const res = await fetch(`https://restapi.amap.com/v3/ip?key=${key}`);
+// 根据浏览器定位得到的经纬度进行逆地理编码（高德要求经度在前、纬度在后）
+export const getRegeo = async (key, longitude, latitude) => {
+  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+    throw new Error("定位坐标无效");
+  }
+  const location = `${longitude.toFixed(6)},${latitude.toFixed(6)}`;
+  const res = await fetch(
+    `https://restapi.amap.com/v3/geocode/regeo?key=${key}&location=${location}&extensions=base&radius=1000`,
+  );
   return await res.json();
 };
 

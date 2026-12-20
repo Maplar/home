@@ -1241,6 +1241,432 @@ onBeforeUnmount(() => {
   }
 }
 
+// 手机端：把播放器做成唯一的主视觉。封面、曲名、进度与播放键沿同一条中轴排列，
+// 时间与音量作为卡片内的辅助信息；下方只保留日期、时钟和天气的轻量说明。
+@media (max-width: 720px) {
+  // 歌单展开时让播放器浮到页面切换栏之上，歌单尾部才不会被导航遮住或无法点选
+  .music-widget.drawer-open {
+    z-index: 20;
+  }
+
+  .music-widget {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 18px 20px 15px;
+    align-items: stretch;
+    border-color: rgb(255 255 255 / 16%);
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgb(37 48 61 / 66%), rgb(10 17 24 / 56%));
+    box-shadow:
+      0 20px 48px rgb(0 0 0 / 24%),
+      inset 0 1px 0 rgb(255 255 255 / 15%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
+
+    .track-row {
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cover {
+      width: 82px;
+      height: 82px;
+      border-color: rgb(255 255 255 / 32%);
+      background: rgb(255 255 255 / 12%);
+      box-shadow:
+        0 0 0 4px rgb(255 255 255 / 7%),
+        0 10px 26px rgb(0 0 0 / 30%);
+      color: rgb(255 255 255 / 82%);
+
+      svg {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    .track-info {
+      flex: none;
+      width: 100%;
+      align-items: center;
+    }
+
+    .track-title {
+      max-width: 100%;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      text-align: center;
+      text-shadow: 0 1px 8px rgb(0 0 0 / 26%);
+    }
+
+    .track-artist {
+      max-width: 100%;
+      margin-top: 2px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgb(239 239 239 / 76%);
+      text-align: center;
+    }
+
+    // 播放时间与音量并成一行辅助信息，位于封面信息与进度条之间
+    .track-meta {
+      width: 100%;
+      min-height: 24px;
+      margin-top: 7px;
+      gap: 8px;
+    }
+
+    .times {
+      font-size: 11px;
+      line-height: 24px;
+      color: rgb(239 239 239 / 74%);
+    }
+
+    // 图标保持克制，透明按钮仍提供完整的 44px 触控区域
+    .volume-button {
+      width: 44px;
+      height: 44px;
+      margin: -10px -6px -10px 0;
+      color: rgb(239 239 239 / 78%);
+
+      svg {
+        width: 19px;
+        height: 19px;
+      }
+    }
+
+    .volume-slider {
+      width: 56px;
+      height: 24px;
+    }
+
+    .progress-slider {
+      height: 24px;
+      margin-top: 0;
+
+      .slider-track {
+        height: 4px;
+        background: rgb(255 255 255 / 22%);
+      }
+    }
+
+    .slider-thumb {
+      width: 11px;
+      height: 11px;
+      box-shadow:
+        0 0 0 2px rgb(255 255 255 / 16%),
+        0 2px 6px rgb(0 0 0 / 30%);
+    }
+
+    .controls {
+      width: 100%;
+      margin-top: 2px;
+      padding: 0 2px;
+      justify-content: space-between;
+    }
+
+    .control-button {
+      width: 44px;
+      height: 44px;
+      color: rgb(255 255 255 / 80%);
+
+      svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      &.active {
+        color: #fff;
+        background: rgb(255 255 255 / 14%);
+      }
+    }
+
+    // 唯一的高亮实心按钮：一眼就能找到主要操作
+    .play-button {
+      width: 58px;
+      height: 58px;
+      color: #14202b;
+      background: rgb(249 251 253 / 96%);
+      box-shadow:
+        0 9px 24px rgb(0 0 0 / 30%),
+        inset 0 1px 0 rgb(255 255 255 / 80%);
+
+      svg {
+        width: 27px;
+        height: 27px;
+        color: inherit;
+        fill: currentColor;
+      }
+
+      // 图标库给 path 指定了白色填充，主按钮为浅底，需让路径跟随按钮的深色
+      svg path {
+        color: inherit;
+        fill: currentColor;
+      }
+
+      &:hover:not(:disabled),
+      &.active {
+        color: #14202b;
+        background: #fff;
+      }
+    }
+
+    // 手机上歌单悬浮在整页卡片之上，提高底色不透明度，避免透出下方文字造成干扰
+    .playlist-drawer {
+      color: #f5f7fa;
+      background: linear-gradient(160deg, rgb(28 38 50 / 98%), rgb(12 19 27 / 98%));
+      border-color: rgb(255 255 255 / 16%);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px rgb(0 0 0 / 46%);
+    }
+
+    .playlist-count {
+      color: rgb(245 247 250 / 76%);
+    }
+
+    .playlist-item {
+      color: rgb(245 247 250 / 92%);
+    }
+  }
+}
+
+// 矮屏手机（375×667 / 360×640）：缩小封面和留白，保持同一中轴与主次关系
+@media (max-width: 720px) and (max-height: 740px) {
+  .music-widget {
+    padding: 9px 18px 8px;
+    border-radius: 22px;
+
+    .track-row {
+      gap: 4px;
+    }
+
+    .cover {
+      width: 52px;
+      height: 52px;
+      box-shadow:
+        0 0 0 3px rgb(255 255 255 / 7%),
+        0 6px 18px rgb(0 0 0 / 28%);
+
+      svg {
+        width: 23px;
+        height: 23px;
+      }
+    }
+
+    .track-title {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .track-artist {
+      margin-top: 1px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .track-meta {
+      min-height: 20px;
+      margin-top: 2px;
+    }
+
+    .times {
+      font-size: 10px;
+      line-height: 20px;
+    }
+
+    .volume-button {
+      width: 44px;
+      height: 44px;
+      margin: -12px -4px -12px 0;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .volume-slider {
+      width: 50px;
+      height: 20px;
+    }
+
+    .progress-slider {
+      height: 20px;
+
+      .slider-track {
+        height: 3px;
+      }
+    }
+
+    .slider-thumb {
+      width: 9px;
+      height: 9px;
+    }
+
+    .controls {
+      margin-top: 0;
+    }
+
+    .control-button {
+      width: 44px;
+      height: 44px;
+
+      svg {
+        width: 19px;
+        height: 19px;
+      }
+    }
+
+    .play-button {
+      width: 50px;
+      height: 50px;
+      box-shadow:
+        0 7px 20px rgb(0 0 0 / 28%),
+        inset 0 1px 0 rgb(255 255 255 / 80%);
+
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  }
+}
+
+// 超矮屏（320×568 等）没有足够高度铺开中轴封面，回到紧凑横排以保证播放器完整可见
+@media (max-width: 720px) and (max-height: 600px) {
+  .music-widget {
+    min-height: 136px;
+    padding: 8px 14px 6px;
+    border-radius: 18px;
+
+    .track-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .cover {
+      width: 40px;
+      height: 40px;
+      box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .track-info {
+      flex: 1;
+      width: auto;
+      align-items: flex-start;
+    }
+
+    .track-title {
+      font-size: 15px;
+      line-height: 1.3;
+      text-align: left;
+      text-shadow: none;
+    }
+
+    .track-artist {
+      margin-top: 1px;
+      font-size: 11px;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .track-meta {
+      width: auto;
+      min-height: 18px;
+      margin-top: 1px;
+      gap: 5px;
+    }
+
+    .times {
+      font-size: 11px;
+      line-height: 18px;
+    }
+
+    .volume-button {
+      width: 44px;
+      height: 44px;
+      margin: -12px -6px -12px 0;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .volume-slider {
+      width: 46px;
+      height: 24px;
+    }
+
+    .progress-slider {
+      height: 20px;
+
+      .slider-track {
+        height: 3px;
+      }
+    }
+
+    .slider-thumb {
+      width: 10px;
+      height: 10px;
+    }
+
+    .controls {
+      margin-top: 0;
+      padding: 0;
+    }
+
+    .control-button {
+      width: 44px;
+      height: 44px;
+      color: rgb(239 239 239 / 84%);
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .play-button {
+      width: 48px;
+      height: 48px;
+      color: #fff;
+      background: rgb(255 255 255 / 20%);
+      box-shadow: 0 2px 10px rgb(0 0 0 / 16%);
+
+      svg {
+        width: 25px;
+        height: 25px;
+        color: inherit;
+        fill: currentColor;
+      }
+
+      svg path {
+        color: inherit;
+        fill: currentColor;
+      }
+
+      &:hover:not(:disabled),
+      &.active {
+        color: #fff;
+        background: rgb(255 255 255 / 28%);
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .music-widget,
   .cover-img,

@@ -1,20 +1,30 @@
 [
   {
     "name": "Github",
+    "label": "GitHub",
     "icon": "/images/icon/github.png",
     "tip": "去 Github 看看",
     "url": "https://github.com/Maplar"
   },
   {
     "name": "BiliBili",
+    "label": "哔哩哔哩",
     "icon": "/images/icon/bilibili.png",
     "tip": "(゜-゜)つロ 干杯 ~",
     "url": "https://space.bilibili.com/565420734"
   },
   {
     "name": "Email",
+    "label": "邮件",
     "icon": "/images/icon/email.png",
     "tip": "来封 Email ~",
     "url": "mailto:maplar@foxmail.com"
+  },
+  {
+    "name": "Blog",
+    "label": "博客",
+    "icon": "/images/icon/blog.svg",
+    "tip": "去博客看看",
+    "url": "https://blog.maplar.cn/"
   }
 ]
